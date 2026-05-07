@@ -6,6 +6,7 @@ const pool = mysql.createPool({
     user: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD || '',
     database: process.env.DB_NAME || 'finaluniverse',
+    port: process.env.DB_PORT || 3306,
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0,
@@ -19,7 +20,9 @@ async function testConnection() {
         conn.release();
     } catch (err) {
         console.error('❌ MySQL connection failed:', err.message);
-        process.exit(1);
+
+        // DO NOT STOP SERVER
+        // process.exit(1);
     }
 }
 
