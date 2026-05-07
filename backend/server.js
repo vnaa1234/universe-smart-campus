@@ -114,12 +114,22 @@ app.use((err, req, res, next) => {
 
 // ── Start ──
 const PORT = process.env.PORT || 5000;
-testConnection().then(() => {
-    server.listen(PORT, () => {
-        console.log(`\n🚀 UniVerse running at http://localhost:${PORT}`);
-        console.log(`   Health:  http://localhost:${PORT}/api/health`);
-        console.log(`   Debug:   http://localhost:${PORT}/api/debug\n`);
-    });
+
+// Start server first
+server.listen(PORT, () => {
+    console.log(`\n🚀 UniVerse running on port ${PORT}`);
+    console.log(`   Health: /api/health`);
+    console.log(`   Debug:  /api/debug\n`);
 });
+
+// Test database separately
+testConnection()
+    .then(() => {
+        console.log("✅ Database connected successfully");
+    })
+    .catch((err) => {
+        console.log("❌ Database connection failed:");
+        console.log(err.message);
+    });
 
 module.exports = { app, io };
