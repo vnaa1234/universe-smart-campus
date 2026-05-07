@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard – UniVerse</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+    <div id="theme-toggle" class="theme-toggle"><span class="theme-icon">🌙</span></div>
+
+    <nav class="dashboard-nav">
+        <div>
+            <div class="nav-brand"><h2>🎓 UniVerse</h2></div>
+            <div class="nav-menu">
+                <a href="#dashboard" class="nav-link active">Dashboard</a>
+                <a href="#resources" class="nav-link">Resources</a>
+                <a href="#assignments" class="nav-link">Assignments</a>
+                <a href="/forum" class="nav-link">Forum</a>
+                <a href="/profile" class="nav-link">Profile</a>
+            </div>
+            <div class="nav-actions">
+                <div class="notification-icon" id="notificationIcon">
+                    🔔<span class="notification-badge" id="notificationBadge" style="display:none">0</span>
+                </div>
+                <button class="btn-logout" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="dashboard-container" id="dashboard">
+        <div class="dashboard-header">
+            <h1>Welcome, <span id="studentName">Student</span> 👋</h1>
+            <p>Here's your academic overview</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-icon">📚</div><div class="stat-info"><h3 id="totalSubjects">—</h3><p>Total Subjects</p></div></div>
+            <div class="stat-card"><div class="stat-icon">📊</div><div class="stat-info"><h3 id="overallAttendance">—</h3><p>Overall Attendance</p></div></div>
+            <div class="stat-card"><div class="stat-icon">🏆</div><div class="stat-info"><h3 id="totalPoints">—</h3><p>Points Earned</p></div></div>
+            <div class="stat-card"><div class="stat-icon">🎖️</div><div class="stat-info"><h3 id="totalBadges">—</h3><p>Badges</p></div></div>
+        </div>
+
+        <div id="lowAttendanceAlert" class="alert-card" style="display:none">
+            <h3>⚠️ Low Attendance Alert</h3>
+            <div id="lowAttendanceList"></div>
+        </div>
+
+        <div class="section-card">
+            <h2>📊 Attendance Overview</h2>
+            <div id="attendanceOverview" class="attendance-list"><div class="loading"><div class="spinner"></div></div></div>
+        </div>
+
+        <div class="section-card">
+            <h2>📢 Recent Notices</h2>
+            <div id="noticesList"><div class="loading"><div class="spinner"></div></div></div>
+        </div>
+
+        <div class="section-card">
+            <h2>📅 Upcoming Deadlines</h2>
+            <div id="deadlinesList"><div class="loading"><div class="spinner"></div></div></div>
+        </div>
+
+        <div class="section-card" id="resources">
+            <div class="section-header">
+                <h2>📁 Resources</h2>
+                <input type="text" id="resourceSearch" placeholder="Search resources..." class="search-input">
+            </div>
+            <div id="resourcesList"><div class="loading"><div class="spinner"></div></div></div>
+        </div>
+
+        <div class="section-card" id="assignments">
+            <h2>📝 Upload Assignment</h2>
+            <form id="assignmentUploadForm">
+                <div class="form-group">
+                    <label>Subject *</label>
+                    <select id="assignmentSubject" required onchange="loadFacultyForSubject()">
+                        <option value="">-- Select Subject --</option>
+                    </select>
+                </div>
+                <div class="form-group" id="facultyDropdownGroup" style="display:none">
+                    <label>Submit To (Faculty) *</label>
+                    <select id="assignmentFaculty" required>
+                        <option value="">-- Select Faculty --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Assignment Title *</label>
+                    <input type="text" id="assignmentTitle" placeholder="e.g. Lab Report – Week 3" required>
+                </div>
+                <div class="form-group">
+                    <label>File * (max 10MB)</label>
+                    <input type="file" id="assignmentFile" required accept=".pdf,.doc,.docx,.zip,.jpg,.png">
+                </div>
+                <button type="submit" class="btn-primary">Upload Assignment</button>
+            </form>
+
+            <h3 style="margin-top:28px;margin-bottom:14px">My Submissions</h3>
+            <div id="mySubmissionsList"><div class="loading"><div class="spinner"></div></div></div>
+        </div>
+
+        <div class="section-card">
+            <h2>🗓️ Weekly Timetable</h2>
+            <div id="timetableView" class="timetable-grid"><div class="loading"><div class="spinner"></div></div></div>
+        </div>
+
+        <div class="section-card">
+            <h2>🏆 Class Leaderboard</h2>
+            <div id="leaderboardList"><div class="loading"><div class="spinner"></div></div></div>
+        </div>
+    </main>
+
+    <!-- Notification Panel -->
+    <div id="notificationPanel" class="notification-panel">
+        <div class="panel-header">
+            <h3>Notifications</h3>
+            <div style="display:flex;gap:8px;align-items:center">
+                <button class="mark-all" onclick="markAllNotifsRead()">Mark all read</button>
+                <button onclick="closeNotificationPanel()">×</button>
+            </div>
+        </div>
+        <div id="notificationList"></div>
+    </div>
+
+    
+    <div id="chatbot-container" class="chatbot-container">
+        <div class="chatbot-header">
+            <h3>💬 Help Assistant</h3>
+            <button id="chatbot-close" class="chatbot-close">&times;</button>
+        </div>
+        <div class="chatbot-messages" id="chatbot-messages"></div>
+        <div class="chatbot-input">
+            <input type="text" id="chatbot-input" placeholder="Ask anything...">
+            <button id="chatbot-send">Send</button>
+        </div>
+    </div>
+    <button id="chatbot-toggle" class="chatbot-toggle">💬</button>
+
+    <script src="/js/theme.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/notifications.js"></script>
+    <script src="/js/student-dashboard.js"></script>
+</body>
+</html>

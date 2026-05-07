@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard – UniVerse</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+    <div id="theme-toggle" class="theme-toggle"><span class="theme-icon">🌙</span></div>
+
+    <nav class="dashboard-nav">
+        <div>
+            <div class="nav-brand"><h2>🎓 UniVerse Admin</h2></div>
+            <div class="nav-menu">
+                <a href="#dashboard" class="nav-link active">Dashboard</a>
+                <a href="#users" class="nav-link">Users</a>
+                <a href="#notices" class="nav-link">Notices</a>
+                <a href="#resources" class="nav-link">Resources</a>
+                <a href="#subjects" class="nav-link">Subjects</a>
+                <a href="#timetable" class="nav-link">Timetable</a>
+            </div>
+            <div class="nav-actions">
+                <button class="btn-logout" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="dashboard-container" id="dashboard">
+        <div class="dashboard-header">
+            <h1>Admin Dashboard 👨‍💼</h1>
+            <p>System Overview and Management</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-icon">👨‍🎓</div><div class="stat-info"><h3 id="totalStudents">—</h3><p>Total Students</p></div></div>
+            <div class="stat-card"><div class="stat-icon">👨‍🏫</div><div class="stat-info"><h3 id="totalFaculty">—</h3><p>Total Faculty</p></div></div>
+            <div class="stat-card"><div class="stat-icon">📢</div><div class="stat-info"><h3 id="totalNotices">—</h3><p>Total Notices</p></div></div>
+            <div class="stat-card"><div class="stat-icon">📁</div><div class="stat-info"><h3 id="totalResources">—</h3><p>Total Resources</p></div></div>
+        </div>
+
+        <div class="section-card">
+            <h2>⚠️ System-wide Low Attendance</h2>
+            <div id="lowAttendanceStudents"><div class="loading"><div class="spinner"></div></div></div>
+        </div>
+
+        <div class="section-card" id="users">
+            <div class="section-header">
+                <h2>👥 User Management</h2>
+                <div class="filter-group">
+                    <select id="userRoleFilter">
+                        <option value="">All Users</option>
+                        <option value="student">Students</option>
+                        <option value="faculty">Faculty</option>
+                    </select>
+                    <input type="text" id="userSearch" placeholder="Search by name or email..." class="search-input">
+                </div>
+            </div>
+            <div id="usersList"><div class="loading"><div class="spinner"></div></div></div>
+        </div>
+
+        <div class="section-card" id="notices">
+            <h2>📢 Post Notice</h2>
+            <form id="adminNoticeForm">
+                <div class="form-group"><label>Title *</label><input type="text" id="noticeTitle" placeholder="Notice title" required></div>
+                <div class="form-group"><label>Content *</label><textarea id="noticeContent" rows="4" placeholder="Notice content..." required></textarea></div>
+                <div class="form-group">
+                    <label>Target Course (blank = all students)</label>
+                    <select id="noticeCourse">
+                        <option value="">All Courses</option>
+                        <option value="BTech">BTech</option><option value="BBA">BBA</option>
+                        <option value="BCA">BCA</option><option value="MBA">MBA</option>
+                    </select>
+                </div>
+                <div class="form-group" id="noticeBranchGroup" style="display:none">
+                    <label>Branch</label>
+                    <select id="noticeBranch">
+                        <option value="">All Branches</option>
+                        <option value="Computer Science">Computer Science</option>
+                        <option value="Mechanical">Mechanical</option>
+                        <option value="Electrical">Electrical</option>
+                        <option value="Civil">Civil</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary">Post Notice</button>
+            </form>
+            <h3 style="margin-top:28px;margin-bottom:12px">All Notices</h3>
+            <div id="allNoticesList"></div>
+        </div>
+
+        <div class="section-card" id="resources">
+            <h2>📁 Upload Resource</h2>
+            <form id="adminResourceForm">
+                <div class="form-group"><label>Title *</label><input type="text" id="resourceTitle" placeholder="Resource title" required></div>
+                <div class="form-group"><label>Description</label><textarea id="resourceDescription" rows="2" placeholder="Brief description..."></textarea></div>
+                <div class="form-group">
+                    <label>Target Course (blank = all)</label>
+                    <select id="resourceCourse">
+                        <option value="">All Courses</option>
+                        <option value="BTech">BTech</option><option value="BBA">BBA</option>
+                        <option value="BCA">BCA</option><option value="MBA">MBA</option>
+                    </select>
+                </div>
+                <div class="form-group" id="resourceBranchGroup" style="display:none">
+                    <label>Branch</label>
+                    <select id="resourceBranch">
+                        <option value="">All Branches</option>
+                        <option value="Computer Science">Computer Science</option>
+                        <option value="Mechanical">Mechanical</option>
+                        <option value="Electrical">Electrical</option>
+                        <option value="Civil">Civil</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>File * (max 50MB)</label><input type="file" id="resourceFile" required></div>
+                <button type="submit" class="btn-primary">Upload Resource</button>
+            </form>
+            <h3 style="margin-top:28px;margin-bottom:12px">All Resources</h3>
+            <div id="allResourcesList"></div>
+        </div>
+
+        <div class="section-card" id="subjects">
+            <h2>📖 Create Subject</h2>
+            <form id="subjectForm">
+                <div class="form-group"><label>Subject Name *</label><input type="text" id="subjectName" placeholder="e.g. Data Structures" required></div>
+                <div class="form-group"><label>Subject Code</label><input type="text" id="subjectCode" placeholder="e.g. CS301"></div>
+                <div class="form-group">
+                    <label>Course *</label>
+                    <select id="subjectCourse" required>
+                        <option value="">-- Select Course --</option>
+                        <option value="BTech">BTech</option><option value="BBA">BBA</option>
+                        <option value="BCA">BCA</option><option value="MBA">MBA</option>
+                    </select>
+                </div>
+                <div class="form-group" id="subjectBranchGroup" style="display:none">
+                    <label>Branch (for BTech only)</label>
+                    <select id="subjectBranch">
+                        <option value="">All Branches</option>
+                        <option value="Computer Science">Computer Science</option>
+                        <option value="Mechanical">Mechanical</option>
+                        <option value="Electrical">Electrical</option>
+                        <option value="Civil">Civil</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary">Create Subject</button>
+            </form>
+
+            <h3 style="margin-top:28px;margin-bottom:8px">Assign Faculty to Subject</h3>
+            <p class="text-secondary" style="font-size:13px;margin-bottom:16px">After assigning, faculty will see the subject in their attendance and deadline dropdowns.</p>
+            <form id="assignFacultyForm">
+                <div class="form-group">
+                    <label>Faculty *</label>
+                    <select id="assignFacultyId" required><option value="">-- Select Faculty --</option></select>
+                </div>
+                <div class="form-group">
+                    <label>Subject *</label>
+                    <select id="assignSubjectId" required><option value="">-- Select Subject --</option></select>
+                </div>
+                <button type="submit" class="btn-primary">Assign Faculty to Subject</button>
+            </form>
+        </div>
+
+        <!-- ══════════════════════════════════════
+             TIMETABLE MANAGEMENT
+        ══════════════════════════════════════ -->
+        <div class="section-card" id="timetable">
+            <h2>🗓️ Timetable Management</h2>
+            <p class="text-secondary" style="font-size:13px;margin-bottom:24px">
+                Add class slots here. Students will see their timetable on their dashboard, and faculty will see their own class schedule.
+            </p>
+
+            <h3 style="margin-bottom:16px">Add Timetable Entry</h3>
+            <form id="timetableForm">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+                    <div class="form-group">
+                        <label>Course *</label>
+                        <select id="ttCourse" required>
+                            <option value="">-- Select Course --</option>
+                            <option value="BTech">BTech</option>
+                            <option value="BBA">BBA</option>
+                            <option value="BCA">BCA</option>
+                            <option value="MBA">MBA</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="ttBranchGroup" style="display:none">
+                        <label>Branch</label>
+                        <select id="ttBranch">
+                            <option value="">All Branches</option>
+                            <option value="Computer Science">Computer Science</option>
+                            <option value="Mechanical">Mechanical</option>
+                            <option value="Electrical">Electrical</option>
+                            <option value="Civil">Civil</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Day *</label>
+                        <select id="ttDay" required>
+                            <option value="">-- Select Day --</option>
+                            <option value="Monday">Monday</option>
+                            <option value="Tuesday">Tuesday</option>
+                            <option value="Wednesday">Wednesday</option>
+                            <option value="Thursday">Thursday</option>
+                            <option value="Friday">Friday</option>
+                            <option value="Saturday">Saturday</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Time Slot *</label>
+                        <input type="text" id="ttTimeSlot" placeholder="e.g. 09:00 AM - 10:00 AM" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Subject *</label>
+                        <select id="ttSubject" required>
+                            <option value="">-- Select Subject --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Faculty *</label>
+                        <select id="ttFaculty" required>
+                            <option value="">-- Select Faculty --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Room Number</label>
+                        <input type="text" id="ttRoom" placeholder="e.g. Room 101">
+                    </div>
+                </div>
+                <div style="margin-top:8px">
+                    <button type="submit" class="btn-primary">➕ Add to Timetable</button>
+                </div>
+            </form>
+
+            <h3 style="margin-top:32px;margin-bottom:14px">View & Delete Timetable</h3>
+            <div class="filter-group" style="margin-bottom:16px">
+                <select id="viewTtCourse" onchange="loadTimetableView()">
+                    <option value="">-- Select Course to View --</option>
+                    <option value="BTech">BTech</option>
+                    <option value="BBA">BBA</option>
+                    <option value="BCA">BCA</option>
+                    <option value="MBA">MBA</option>
+                </select>
+                <select id="viewTtBranch" onchange="loadTimetableView()">
+                    <option value="">All Branches</option>
+                    <option value="Computer Science">Computer Science</option>
+                    <option value="Mechanical">Mechanical</option>
+                    <option value="Electrical">Electrical</option>
+                    <option value="Civil">Civil</option>
+                </select>
+            </div>
+            <div id="timetableView">
+                <div class="empty-state"><span class="empty-state-icon">🗓️</span><p>Select a course above to view its timetable</p></div>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <h2>📋 Recent System Activity</h2>
+            <div id="recentActivity"><div class="loading"><div class="spinner"></div></div></div>
+        </div>
+    </main>
+
+    <div id="userDetailModal" class="modal">
+        <div class="modal-content" style="max-width:600px;max-height:80vh;overflow-y:auto">
+            <button class="modal-close" onclick="closeUserDetailModal()">×</button>
+            <div id="userDetailContent"></div>
+        </div>
+    </div>
+
+    <script src="/js/theme.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/admin-dashboard.js"></script>
+</body>
+</html>

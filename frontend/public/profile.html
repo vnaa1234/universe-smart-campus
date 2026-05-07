@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile – UniVerse</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+    <div id="theme-toggle" class="theme-toggle"><span class="theme-icon">🌙</span></div>
+
+    <nav class="dashboard-nav">
+        <div>
+            <div class="nav-brand"><h2>🎓 UniVerse</h2></div>
+            <div class="nav-menu">
+                <a href="#" id="dashboardLink" class="nav-link">Dashboard</a>
+                <a href="/profile" class="nav-link active">Profile</a>
+            </div>
+            <div class="nav-actions">
+                <button class="btn-logout" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="dashboard-container">
+        <div class="dashboard-header">
+            <h1>My Profile</h1>
+            <p>Manage your account information</p>
+        </div>
+
+        <div class="section-card">
+            <h2>Personal Information</h2>
+            <form id="profileForm">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="profileName" required>
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="profileEmail" readonly style="opacity:0.6;cursor:not-allowed">
+                </div>
+                <div class="form-group" id="studentIdGroup" style="display:none">
+                    <label>Student ID</label>
+                    <input type="text" id="profileStudentId" readonly style="opacity:0.6;cursor:not-allowed">
+                </div>
+                <div class="form-group" id="facultyIdGroup" style="display:none">
+                    <label>Faculty ID</label>
+                    <input type="text" id="profileFacultyId" readonly style="opacity:0.6;cursor:not-allowed">
+                </div>
+                <div class="form-group" id="courseGroup" style="display:none">
+                    <label>Course</label>
+                    <input type="text" id="profileCourse" readonly style="opacity:0.6;cursor:not-allowed">
+                </div>
+                <div class="form-group" id="branchGroup" style="display:none">
+                    <label>Branch</label>
+                    <input type="text" id="profileBranch" readonly style="opacity:0.6;cursor:not-allowed">
+                </div>
+                <div class="form-group">
+                    <label>Member Since</label>
+                    <input type="text" id="profileJoined" readonly style="opacity:0.6;cursor:not-allowed">
+                </div>
+                <button type="submit" class="btn-primary">Update Name</button>
+            </form>
+        </div>
+
+        <div class="section-card" id="gamificationSection" style="display:none">
+            <h2>🏆 Points & Badges</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">⭐</div>
+                    <div class="stat-info"><h3 id="profilePoints">0</h3><p>Total Points</p></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🎖️</div>
+                    <div class="stat-info"><h3 id="profileBadgesCount">0</h3><p>Badges Earned</p></div>
+                </div>
+            </div>
+            <div id="profileBadgesList" style="margin-top:16px"></div>
+        </div>
+
+        <div class="section-card">
+            <h2>📋 Recent Activity</h2>
+            <div id="activityLog"><div class="loading"><div class="spinner"></div></div></div>
+        </div>
+    </main>
+
+    <script src="/js/theme.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        protectPage();
+        const user = getUser();
+
+        // Set dashboard link
+        const links = { student: '/student-dashboard', faculty: '/faculty-dashboard', admin: '/admin-dashboard' };
+        document.getElementById('dashboardLink').href = links[user?.role] || '/';
+
+        async function loadProfile() {
+            try {
+                const res = await authenticatedFetch(`${API_URL}/auth/me`);
+                if (!res) return;
+                const data = await res.json();
+
+                document.getElementById('profileName').value = data.name || '';
+                document.getElementById('profileEmail').value = data.email || '';
+                document.getElementById('profileJoined').value = formatDate(data.created_at);
+
+                if (user.role === 'student') {
+                    document.getElementById('studentIdGroup').style.display = 'block';
+                    document.getElementById('courseGroup').style.display = 'block';
+                    document.getElementById('gamificationSection').style.display = 'block';
+                    document.getElementById('profileStudentId').value = data.student_id || '';
+                    document.getElementById('profileCourse').value = data.course || '';
+                    if (data.branch) {
+                        document.getElementById('branchGroup').style.display = 'block';
+                        document.getElementById('profileBranch').value = data.branch;
+                    }
+                    document.getElementById('profilePoints').textContent = data.points || 0;
+                    const badges = JSON.parse(data.badges || '[]');
+                    document.getElementById('profileBadgesCount').textContent = badges.length;
+                    document.getElementById('profileBadgesList').innerHTML = badges.length
+                        ? badges.map(b => `<span class="badge">${b}</span>`).join('')
+                        : '<p class="text-secondary">No badges yet. Submit assignments and attend classes to earn badges!</p>';
+                } else if (user.role === 'faculty') {
+                    document.getElementById('facultyIdGroup').style.display = 'block';
+                    document.getElementById('profileFacultyId').value = data.faculty_id || '';
+                }
+
+                loadActivityLog();
+            } catch (e) {
+                console.error('loadProfile error:', e);
+                showNotification('Failed to load profile', 'error');
+            }
+        }
+
+        async function loadActivityLog() {
+            try {
+                const endpoint = user.role === 'student' ? '/student/profile' : '/auth/me';
+                const res = await authenticatedFetch(`${API_URL}${endpoint}`);
+                if (!res) return;
+                const data = await res.json();
+                const activities = data.recentActivity || [];
+                const div = document.getElementById('activityLog');
+                if (!activities.length) {
+                    div.innerHTML = '<div class="empty-state"><p>No recent activity</p></div>';
+                    return;
+                }
+                div.innerHTML = activities.map(a => `
+                    <div class="activity-item">
+                        <p>${a.action}${a.details ? ` — ${a.details}` : ''}</p>
+                        <p class="text-secondary">${formatDateTime(a.created_at)}</p>
+                    </div>
+                `).join('');
+            } catch (e) {}
+        }
+
+        document.getElementById('profileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('profileName').value.trim();
+            if (!name) return showNotification('Name cannot be empty', 'error');
+
+            const endpoints = { student: '/student/profile', faculty: '/faculty/profile', admin: '/auth/me' };
+            const endpoint = endpoints[user.role];
+            if (!endpoint) return;
+
+            try {
+                const res = await authenticatedFetch(`${API_URL}${endpoint}`, {
+                    method: 'PUT',
+                    body: JSON.stringify({ name })
+                });
+                if (!res) return;
+                const data = await res.json();
+                if (data.success) {
+                    showNotification('Profile updated!', 'success');
+                    user.name = name;
+                    localStorage.setItem('user', JSON.stringify(user));
+                } else {
+                    showNotification(data.message || 'Update failed', 'error');
+                }
+            } catch (err) {
+                showNotification('Failed to update profile', 'error');
+            }
+        });
+
+        loadProfile();
+    </script>
+</body>
+</html>

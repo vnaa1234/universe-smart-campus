@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Dashboard – UniVerse</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+    <div id="theme-toggle" class="theme-toggle"><span class="theme-icon">🌙</span></div>
+
+    <nav class="dashboard-nav">
+        <div>
+            <div class="nav-brand"><h2>🎓 UniVerse</h2></div>
+            <div class="nav-menu">
+                <a href="#dashboard" class="nav-link active">Dashboard</a>
+                <a href="#attendance" class="nav-link">Attendance</a>
+                <a href="#resources" class="nav-link">Resources</a>
+                <a href="#notices" class="nav-link">Notices</a>
+                <a href="/profile" class="nav-link">Profile</a>
+            </div>
+            <div class="nav-actions">
+                <div class="notification-icon" id="notificationIcon">
+                    🔔<span class="notification-badge" id="notificationBadge" style="display:none">0</span>
+                </div>
+                <button class="btn-logout" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="dashboard-container" id="dashboard">
+        <div class="dashboard-header">
+            <h1>Welcome, <span id="facultyName">Professor</span> 👨‍🏫</h1>
+            <p>Manage your classes and students</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-icon">📚</div><div class="stat-info"><h3 id="totalSubjects">—</h3><p>Subjects Teaching</p></div></div>
+            <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-info"><h3 id="totalStudents">—</h3><p>Total Students</p></div></div>
+            <div class="stat-card"><div class="stat-icon">⚠️</div><div class="stat-info"><h3 id="lowAttendanceCount">—</h3><p>Low Attendance (&lt;75%)</p></div></div>
+            <div class="stat-card"><div class="stat-icon">📁</div><div class="stat-info"><h3 id="resourceCount">—</h3><p>Resources Uploaded</p></div></div>
+        </div>
+
+        <div class="section-card">
+            <h2>📚 Your Subjects</h2>
+            <div id="subjectsList"><div class="loading"><div class="spinner"></div></div></div>
+        </div>
+
+        <div class="section-card">
+            <h2>⚠️ Students with Low Attendance</h2>
+            <div id="lowAttendanceStudents"><div class="loading"><div class="spinner"></div></div></div>
+        </div>
+
+        <div class="section-card" id="attendance">
+            <h2>✅ Mark Attendance</h2>
+            <form id="attendanceForm" onsubmit="return false">
+                <div class="form-group">
+                    <label>Subject *</label>
+                    <select id="attendanceSubject" required>
+                        <option value="">-- Select Subject --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Date *</label>
+                    <input type="date" id="attendanceDate" required>
+                </div>
+                <button type="button" class="btn-primary" onclick="loadStudentsForAttendance()">Load Students</button>
+            </form>
+            <div id="studentAttendanceList" style="margin-top:20px"></div>
+            <button id="submitAttendanceBtn" class="btn-primary" style="display:none;margin-top:16px" onclick="submitAttendance()">Submit Attendance</button>
+        </div>
+
+        <div class="section-card">
+            <h2>📥 Student Assignment Submissions</h2>
+            <div class="filter-group" style="margin-bottom:16px">
+                <select id="submissionSubjectFilter" onchange="loadSubmissions()">
+                    <option value="">All Subjects</option>
+                </select>
+            </div>
+            <div id="submissionsList"><div class="loading"><div class="spinner"></div></div></div>
+        </div>
+
+        <div class="section-card" id="resources">
+            <h2>📁 Upload Resource</h2>
+            <form id="resourceUploadForm">
+                <div class="form-group">
+                    <label>Title *</label>
+                    <input type="text" id="resourceTitle" placeholder="e.g. Unit 3 Notes" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="resourceDescription" placeholder="Brief description..." rows="2"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Course *</label>
+                    <select id="resourceCourse" required>
+                        <option value="">-- Select Course --</option>
+                        <option value="BTech">BTech</option>
+                        <option value="BBA">BBA</option>
+                        <option value="BCA">BCA</option>
+                        <option value="MBA">MBA</option>
+                    </select>
+                </div>
+                <div class="form-group" id="resourceBranchGroup" style="display:none">
+                    <label>Branch</label>
+                    <select id="resourceBranch">
+                        <option value="">All Branches</option>
+                        <option value="Computer Science">Computer Science</option>
+                        <option value="Mechanical">Mechanical</option>
+                        <option value="Electrical">Electrical</option>
+                        <option value="Civil">Civil</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>File * (max 50MB)</label>
+                    <input type="file" id="resourceFile" required>
+                </div>
+                <button type="submit" class="btn-primary">Upload Resource</button>
+            </form>
+        </div>
+
+        <div class="section-card" id="notices">
+            <h2>📢 Post Notice</h2>
+            <form id="noticeForm">
+                <div class="form-group">
+                    <label>Title *</label>
+                    <input type="text" id="noticeTitle" placeholder="Notice title" required>
+                </div>
+                <div class="form-group">
+                    <label>Content *</label>
+                    <textarea id="noticeContent" rows="4" placeholder="Notice content..." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Course *</label>
+                    <select id="noticeCourse" required>
+                        <option value="">-- Select Course --</option>
+                        <option value="BTech">BTech</option>
+                        <option value="BBA">BBA</option>
+                        <option value="BCA">BCA</option>
+                        <option value="MBA">MBA</option>
+                    </select>
+                </div>
+                <div class="form-group" id="noticeBranchGroup" style="display:none">
+                    <label>Branch (optional)</label>
+                    <select id="noticeBranch">
+                        <option value="">All Branches</option>
+                        <option value="Computer Science">Computer Science</option>
+                        <option value="Mechanical">Mechanical</option>
+                        <option value="Electrical">Electrical</option>
+                        <option value="Civil">Civil</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary">Post Notice</button>
+            </form>
+        </div>
+
+        <div class="section-card">
+            <h2>📋 Create Assignment Deadline</h2>
+            <form id="assignmentDeadlineForm">
+                <div class="form-group">
+                    <label>Subject *</label>
+                    <select id="deadlineSubject" required>
+                        <option value="">-- Select Subject --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Assignment Title *</label>
+                    <input type="text" id="deadlineTitle" placeholder="e.g. Lab Report Unit 4" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="deadlineDescription" rows="2" placeholder="Brief instructions..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Deadline *</label>
+                    <input type="datetime-local" id="deadlineDate" required>
+                </div>
+                <button type="submit" class="btn-primary">Create Deadline</button>
+            </form>
+        </div>
+
+        <div class="section-card">
+            <h2>🗓️ Your Timetable</h2>
+            <div id="timetableView" class="timetable-grid"><div class="loading"><div class="spinner"></div></div></div>
+        </div>
+
+        <div class="section-card">
+            <h2>📢 Recent Notices</h2>
+            <div id="recentNotices"><div class="loading"><div class="spinner"></div></div></div>
+        </div>
+    </main>
+
+    <div id="notificationPanel" class="notification-panel">
+        <div class="panel-header">
+            <h3>Notifications</h3>
+            <div style="display:flex;gap:8px;align-items:center">
+                <button class="mark-all" onclick="markAllNotifsRead()">Mark all read</button>
+                <button onclick="closeNotificationPanel()">×</button>
+            </div>
+        </div>
+        <div id="notificationList"></div>
+    </div>
+
+    <script src="/js/theme.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/notifications.js"></script>
+    <script src="/js/faculty-dashboard.js"></script>
+</body>
+</html>

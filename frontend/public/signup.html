@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up – UniVerse</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div id="theme-toggle" class="theme-toggle"><span class="theme-icon">🌙</span></div>
+
+    <div class="auth-container">
+        <div class="auth-box">
+            <h1 class="auth-title">🎓 UniVerse</h1>
+            <h2 id="stepTitle">Create Account</h2>
+
+            <!-- Step 1: Choose role -->
+            <div id="step1">
+                <div class="form-group">
+                    <label>I am a:</label>
+                    <select id="userType">
+                        <option value="">-- Select Your Role --</option>
+                        <option value="student">🎓 Student</option>
+                        <option value="faculty">👨‍🏫 Faculty</option>
+                    </select>
+                </div>
+                <div class="auth-links">
+                    <a href="/login">Already have an account? Sign in</a>
+                </div>
+            </div>
+
+            <!-- Step 2a: Student form -->
+            <div id="step2-student" style="display:none">
+                <form id="studentForm">
+                    <div class="form-group">
+                        <label>Full Name *</label>
+                        <input type="text" id="s_name" placeholder="e.g. Arjun Singh" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address *</label>
+                        <input type="email" id="s_email" placeholder="your.email@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Student ID *</label>
+                        <input type="text" id="s_studentId" placeholder="e.g. STU2024001" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Course *</label>
+                        <select id="s_course" required>
+                            <option value="">-- Select Course --</option>
+                            <option value="BTech">B.Tech (Bachelor of Technology)</option>
+                            <option value="BBA">BBA (Bachelor of Business Administration)</option>
+                            <option value="BCA">BCA (Bachelor of Computer Applications)</option>
+                            <option value="MBA">MBA (Master of Business Administration)</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="s_branchGroup" style="display:none">
+                        <label>Branch *</label>
+                        <select id="s_branch">
+                            <option value="">-- Select Branch --</option>
+                            <option value="Computer Science">Computer Science & Engineering</option>
+                            <option value="Mechanical">Mechanical Engineering</option>
+                            <option value="Electrical">Electrical Engineering</option>
+                            <option value="Civil">Civil Engineering</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-primary btn-full" id="studentSendOtpBtn">📧 Send OTP to Email</button>
+                </form>
+                <div class="auth-links"><a href="#" onclick="goBack()">← Choose different role</a></div>
+            </div>
+
+            <!-- Step 2b: Faculty form -->
+            <div id="step2-faculty" style="display:none">
+                <form id="facultyForm">
+                    <div class="form-group">
+                        <label>Full Name *</label>
+                        <input type="text" id="f_name" placeholder="e.g. Dr. Rajesh Kumar" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address *</label>
+                        <input type="email" id="f_email" placeholder="your.email@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Faculty ID *</label>
+                        <input type="text" id="f_facultyId" placeholder="e.g. FAC001" required>
+                    </div>
+                    <button type="submit" class="btn-primary btn-full" id="facultySendOtpBtn">📧 Send OTP to Email</button>
+                </form>
+                <div class="auth-links"><a href="#" onclick="goBack()">← Choose different role</a></div>
+            </div>
+
+            <!-- Step 3: OTP + Password -->
+            <div id="step3" style="display:none">
+                <div style="text-align:center;margin-bottom:20px;padding:16px;background:rgba(52,199,89,0.08);border-radius:12px;border:1px solid rgba(52,199,89,0.2)">
+                    <p style="font-size:14px;color:var(--text-secondary)">OTP sent to <strong id="otpEmailDisplay"></strong></p>
+                    <p style="font-size:12px;color:var(--text-secondary);margin-top:4px">Check your inbox and spam folder • Expires in 5 minutes</p>
+                </div>
+                <form id="otpForm">
+                    <div class="form-group">
+                        <label>Enter OTP *</label>
+                        <input type="text" id="otpInput" placeholder="6-digit OTP" maxlength="6"
+                               style="text-align:center;font-size:28px;letter-spacing:10px;font-weight:700" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Set Password *</label>
+                        <input type="password" id="passInput" placeholder="Minimum 6 characters" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Confirm Password *</label>
+                        <input type="password" id="confirmPassInput" placeholder="Re-enter password" required>
+                    </div>
+                    <button type="submit" class="btn-primary btn-full" id="verifyBtn">🎉 Create Account</button>
+                    <p style="text-align:center;margin-top:10px;font-size:12px;color:var(--text-secondary)">
+                        Didn't receive OTP? <a href="#" onclick="resendOtp()" style="color:var(--primary)">Resend</a>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/theme.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        let signupData = {};
+        let currentUserType = '';
+
+        // Role selection
+        document.getElementById('userType').addEventListener('change', function() {
+            currentUserType = this.value;
+            if (!this.value) return;
+            document.getElementById('step1').style.display = 'none';
+            if (this.value === 'student') {
+                document.getElementById('step2-student').style.display = 'block';
+                document.getElementById('stepTitle').textContent = 'Student Registration';
+            } else {
+                document.getElementById('step2-faculty').style.display = 'block';
+                document.getElementById('stepTitle').textContent = 'Faculty Registration';
+            }
+        });
+
+        function goBack() {
+            document.getElementById('step2-student').style.display = 'none';
+            document.getElementById('step2-faculty').style.display = 'none';
+            document.getElementById('step3').style.display = 'none';
+            document.getElementById('step1').style.display = 'block';
+            document.getElementById('userType').value = '';
+            document.getElementById('stepTitle').textContent = 'Create Account';
+            signupData = {}; currentUserType = '';
+        }
+
+        // Show branch for BTech
+        document.getElementById('s_course').addEventListener('change', function() {
+            const show = this.value === 'BTech';
+            document.getElementById('s_branchGroup').style.display = show ? 'block' : 'none';
+            document.getElementById('s_branch').required = show;
+            if (!show) document.getElementById('s_branch').value = '';
+        });
+
+        // Student send OTP
+        document.getElementById('studentForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('s_name').value.trim();
+            const email = document.getElementById('s_email').value.trim();
+            const student_id = document.getElementById('s_studentId').value.trim();
+            const course = document.getElementById('s_course').value;
+            const branch = document.getElementById('s_branch').value;
+            if (course === 'BTech' && !branch) return showNotification('Please select your branch', 'error');
+
+            const btn = document.getElementById('studentSendOtpBtn');
+            btn.textContent = 'Sending OTP...'; btn.disabled = true;
+            try {
+                const res = await fetch(`${API_URL}/auth/student/signup/send-otp`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, student_id, course, branch })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    signupData = { name, email, student_id, course, branch, userType: 'student' };
+                    showOtpStep(email);
+                    showNotification('OTP sent to your email!', 'success');
+                } else {
+                    showNotification(data.message || 'Failed to send OTP', 'error');
+                }
+            } catch (err) {
+                showNotification('Cannot connect to server', 'error');
+            } finally {
+                btn.textContent = '📧 Send OTP to Email'; btn.disabled = false;
+            }
+        });
+
+        // Faculty send OTP
+        document.getElementById('facultyForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('f_name').value.trim();
+            const email = document.getElementById('f_email').value.trim();
+            const faculty_id = document.getElementById('f_facultyId').value.trim();
+
+            const btn = document.getElementById('facultySendOtpBtn');
+            btn.textContent = 'Sending OTP...'; btn.disabled = true;
+            try {
+                const res = await fetch(`${API_URL}/auth/faculty/signup/send-otp`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, faculty_id })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    signupData = { name, email, faculty_id, userType: 'faculty' };
+                    showOtpStep(email);
+                    showNotification('OTP sent to your email!', 'success');
+                } else {
+                    showNotification(data.message || 'Failed to send OTP', 'error');
+                }
+            } catch (err) {
+                showNotification('Cannot connect to server', 'error');
+            } finally {
+                btn.textContent = '📧 Send OTP to Email'; btn.disabled = false;
+            }
+        });
+
+        function showOtpStep(email) {
+            document.getElementById('step2-student').style.display = 'none';
+            document.getElementById('step2-faculty').style.display = 'none';
+            document.getElementById('step3').style.display = 'block';
+            document.getElementById('otpEmailDisplay').textContent = email;
+            document.getElementById('stepTitle').textContent = 'Verify Email';
+        }
+
+        // Verify OTP + Create account
+        document.getElementById('otpForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const otp = document.getElementById('otpInput').value.trim();
+            const password = document.getElementById('passInput').value;
+            const confirmPass = document.getElementById('confirmPassInput').value;
+            if (password !== confirmPass) return showNotification('Passwords do not match!', 'error');
+            if (password.length < 6) return showNotification('Password must be at least 6 characters', 'error');
+            if (otp.length !== 6) return showNotification('OTP must be 6 digits', 'error');
+
+            const btn = document.getElementById('verifyBtn');
+            btn.textContent = 'Creating Account...'; btn.disabled = true;
+
+            const endpoint = signupData.userType === 'student'
+                ? '/auth/student/signup/verify-otp'
+                : '/auth/faculty/signup/verify-otp';
+
+            try {
+                const res = await fetch(`${API_URL}${endpoint}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ...signupData, otp, password })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showNotification('Account created! Redirecting to login...', 'success');
+                    setTimeout(() => window.location.href = '/login', 1500);
+                } else {
+                    showNotification(data.message || 'Verification failed', 'error');
+                }
+            } catch (err) {
+                showNotification('Cannot connect to server', 'error');
+            } finally {
+                btn.textContent = '🎉 Create Account'; btn.disabled = false;
+            }
+        });
+
+        async function resendOtp() {
+            if (!signupData.email) return;
+            const endpoint = signupData.userType === 'student'
+                ? '/auth/student/signup/send-otp'
+                : '/auth/faculty/signup/send-otp';
+            try {
+                const res = await fetch(`${API_URL}${endpoint}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(signupData)
+                });
+                const data = await res.json();
+                if (data.success) showNotification('OTP resent!', 'success');
+                else showNotification(data.message, 'error');
+            } catch (err) { showNotification('Failed to resend', 'error'); }
+        }
+    </script>
+</body>
+</html>

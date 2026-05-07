@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniVerse – Educational Management System</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div id="theme-toggle" class="theme-toggle"><span class="theme-icon">🌙</span></div>
+
+    <header class="header">
+        <nav class="navbar">
+            <div class="container">
+                <div class="logo"><h1>🎓 UniVerse</h1></div>
+                <ul class="nav-links">
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#about">About</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                    <li><a href="/login" class="btn-primary" style="padding:10px 22px;font-size:14px">Sign In</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <h1 class="hero-title">Reimagine<br>Education</h1>
+            <p class="hero-subtitle">Your complete academic management platform</p>
+            <p class="hero-description">Real-time attendance, smart resources, peer forums, and seamless communication — all in one place for students, faculty, and administrators.</p>
+            <div class="hero-buttons">
+                <a href="/signup" class="btn-hero btn-primary">Get Started Free</a>
+                <a href="#features" class="btn-hero btn-secondary">Learn More</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="features" class="features">
+        <div class="container">
+            <h2 class="section-title">Everything you need</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <span class="feature-icon">📊</span>
+                    <h3>Live Attendance Tracking</h3>
+                    <p>Faculty mark attendance instantly. Students get real-time updates and alerts when below 75%.</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-icon">📚</span>
+                    <h3>Resource Library</h3>
+                    <p>Faculty upload study materials, notes and assignments. Students access course-specific resources anytime.</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-icon">💬</span>
+                    <h3>Junior–Senior Forum</h3>
+                    <p>Course-specific discussion boards where students ask questions, share knowledge and earn points.</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-icon">🏆</span>
+                    <h3>Gamification & Leaderboard</h3>
+                    <p>Earn points for attendance, submissions, and forum participation. Compete on the class leaderboard.</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-icon">🔔</span>
+                    <h3>Smart Notifications</h3>
+                    <p>Instant alerts for new notices, resources, assignment deadlines and attendance warnings.</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-icon">🛡️</span>
+                    <h3>Secure & Role-based</h3>
+                    <p>JWT authentication with separate dashboards for students, faculty and administrators.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="about">
+        <div class="container">
+            <h2 class="section-title">About UniVerse</h2>
+            <p class="about-text">UniVerse is a comprehensive educational management system designed to streamline academic processes and enhance the learning experience. Built with modern technology, it bridges the gap between students, faculty, and administration through a unified, elegant platform.</p>
+        </div>
+    </section>
+
+    <section id="contact" class="contact">
+        <div class="container">
+            <h2 class="section-title">Contact Us</h2>
+            <div class="contact-content">
+                <div class="contact-info">
+                    <h3>Get in Touch</h3>
+                    <p>📧 support@universe.edu</p>
+                    <p>📞 +91 (555) 123-4567</p>
+                    <p>📍 123 Education Street, Learning City</p>
+                    <br>
+                    <a href="/login" class="btn-primary">Login to UniVerse</a>
+                    <a href="/signup" class="btn-secondary" style="margin-left:12px">Sign Up</a>
+                </div>
+                <div class="contact-form">
+                    <form id="contactForm">
+                        <input type="text" placeholder="Your Name" required>
+                        <input type="email" placeholder="Your Email" required>
+                        <textarea placeholder="Your Message" rows="5" required></textarea>
+                        <button type="submit" class="btn-primary btn-full">Send Message</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="chatbot-container" class="chatbot-container">
+        <div class="chatbot-header">
+            <h3>💬 UniVerse Help</h3>
+            <button id="chatbot-close" class="chatbot-close">&times;</button>
+        </div>
+        <div class="chatbot-messages" id="chatbot-messages">
+            <div class="bot-message">Hi! I'm the UniVerse assistant. Ask me anything about our platform!</div>
+        </div>
+        <div class="chatbot-input">
+            <input type="text" id="chatbot-input" placeholder="Type your message...">
+            <button id="chatbot-send">Send</button>
+        </div>
+    </div>
+    <button id="chatbot-toggle" class="chatbot-toggle">💬</button>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 UniVerse Educational Management System. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="/js/theme.js"></script>
+    <script>
+        document.getElementById('chatbot-toggle').addEventListener('click', () => {
+            document.getElementById('chatbot-container').style.display = 'flex';
+            document.getElementById('chatbot-toggle').style.display = 'none';
+        });
+        document.getElementById('chatbot-close').addEventListener('click', () => {
+            document.getElementById('chatbot-container').style.display = 'none';
+            document.getElementById('chatbot-toggle').style.display = 'flex';
+        });
+
+        const botResponses = {
+            login: 'To login, click the Sign In button at the top right or visit /login.',
+            signup: 'Click "Get Started Free" above or visit /signup. You\'ll need your name, email, student/faculty ID, course, and OTP verification.',
+            attendance: 'Attendance is tracked by faculty. Students can view their attendance on their dashboard.',
+            otp: 'Check your email inbox and spam folder. The OTP expires in 5 minutes.',
+            password: 'Use the "Forgot Password" option on the login page to reset via email OTP.',
+            default: 'Please login to access full features, or contact support@universe.edu for help.'
+        };
+
+        document.getElementById('chatbot-send').addEventListener('click', sendMsg);
+        document.getElementById('chatbot-input').addEventListener('keypress', e => { if (e.key === 'Enter') sendMsg(); });
+
+        function sendMsg() {
+            const input = document.getElementById('chatbot-input');
+            const msgs = document.getElementById('chatbot-messages');
+            const msg = input.value.trim();
+            if (!msg) return;
+            const userDiv = document.createElement('div');
+            userDiv.className = 'user-message'; userDiv.textContent = msg;
+            msgs.appendChild(userDiv);
+            input.value = '';
+            msgs.scrollTop = msgs.scrollHeight;
+            const key = Object.keys(botResponses).find(k => msg.toLowerCase().includes(k)) || 'default';
+            setTimeout(() => {
+                const botDiv = document.createElement('div');
+                botDiv.className = 'bot-message'; botDiv.textContent = botResponses[key];
+                msgs.appendChild(botDiv);
+                msgs.scrollTop = msgs.scrollHeight;
+            }, 600);
+        }
+
+        document.getElementById('contactForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('Thank you for your message! We will get back to you soon.');
+            e.target.reset();
+        });
+    </script>
+</body>
+</html>
